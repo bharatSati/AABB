@@ -12,14 +12,16 @@ class Entity
     std::string m_tag = "default";
     bool m_alive = 0;
 
+    Entity (const int id , const std::string &tag)
+    :   m_id(id) ,
+        m_tag(tag)
+    {
+    }
+
+    friend class EntityManager;
+
 public:
     std::shared_ptr<CTransform> cComponent;
     std::shared_ptr<CShape> shape; 
-
-    Entity (const int id)
-    :   m_id(id)
-    {
-    }
-    
 
 };

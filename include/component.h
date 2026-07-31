@@ -30,4 +30,4 @@ public:
         rectangle.setOutlineThickness(outline);
     }
     
-}
+};
