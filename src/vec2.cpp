@@ -1,5 +1,5 @@
 #include <math.h>
-#include "include/vec2.h"
+#include "vec2.h"
 
 Vec2::Vec2() 
 {

@@ -1,4 +1,4 @@
-#include "include/entityManager.h"
+#include "entityManager.h"
 
 
 void EntityManager::update ()
