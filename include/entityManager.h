@@ -15,7 +15,7 @@ public:
 
     void update () ;
 
-    std::shared_ptr<Entity> add(const int id,const std::string &tag) ;
+    std::shared_ptr<Entity> add(const std::string &tag) ;
 
     EntityVector getEntities () ;
 

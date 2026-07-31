@@ -24,7 +24,9 @@ class Game
     void sCollison () ;
     void sRender () ;
     void sMovement () ;
+    void sInputHandler ();
     void sRectangleSpawner () ;
+    void sPlayerSpawner () ;
 
 public:
     Game (const std::string &config) ;

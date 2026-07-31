@@ -12,10 +12,10 @@ void EntityManager::update ()
 }
 
 
-std::shared_ptr<Entity> EntityManager::add (const int id,const std::string &tag)
+std::shared_ptr<Entity> EntityManager::add (const std::string &tag)
 {
     m_total++;
-    auto e = std::shared_ptr<Entity> (new Entity(id,tag));
+    auto e = std::shared_ptr<Entity> (new Entity(m_total,tag));
     m_toadd.push_back(e);
     return e;
     

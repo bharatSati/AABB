@@ -21,6 +21,8 @@ class CShape
 {
 public:
     sf::RectangleShape rectangle;
+    sf::CircleShape circle;
+
 
     CShape (const Vec2 &dimension , const sf::Color fillColor , float outline)
     {
@@ -29,5 +31,27 @@ public:
         rectangle.setFillColor(fillColor);
         rectangle.setOutlineThickness(outline);
     }
+
+
+
+    CShape (float r , const sf::Color fillColor , float outline)
+    {
+        circle.setRadius(r);
+        circle.setOrigin( { r , r } );
+        circle.setFillColor(fillColor);
+        circle.setOutlineThickness(outline);
+    }
     
+    
+};
+
+
+class CInput
+{
+public:
+    bool right = 0;
+    bool left = 0;
+    bool top = 0;
+    bool down = 0;
+    CInput () { }
 };
