@@ -2,6 +2,7 @@
 #include <fstream>
 #include <iostream>
 #include <SFML/Graphics.hpp>
+#include <random>
 
 
 
@@ -66,6 +67,7 @@ void Game::init(const std::string &config)
 void Game::run ()
 {
     sPlayerSpawner();
+    sRectangleSpawner();
     while(m_running)
     {
         m_entities.update();
@@ -87,6 +89,36 @@ void Game::sPlayerSpawner ()
     e -> cInput = std::make_shared<CInput> ();
 }
 
+
+
+void Game::sRectangleSpawner ()
+{
+    float x = 1;
+    while(x < 2 * m_window.getSize().x)
+    {
+        // random position
+        float y = rand() % m_window.getSize().y;
+
+        // random dimension
+        float len = rand() % 101 + 50; // len = [50,150];
+        float wid = rand() % 101 + 50; // wid = [50,150];
+
+        // random color
+        int r = rand() % 106 + 150; // r = [150 , 255]
+        int g = rand() % 106 + 150; // g = [150 , 255]
+        int b = rand() % 106 + 150; // b = [150 , 255]
+
+
+        auto e = m_entities.add("rectangle");
+        e -> cTransform = std::make_shared<CTransform> (Vec2{ x , y });
+        e -> cShape  = std::make_shared<CShape> (Vec2{wid,len} , sf::Color(r,g,b) , 2);
+
+        x += 200;
+
+    }
+}
+
+
 void Game::sRender()
 {
     m_window.clear();
@@ -95,7 +127,9 @@ void Game::sRender()
 
         Vec2 pos = e -> cTransform -> position;
         e -> cShape -> circle.setPosition( { pos.x , pos.y });
+        e -> cShape -> rectangle.setPosition( { pos.x , pos.y });
         m_window.draw(e -> cShape -> circle);
+        m_window.draw(e -> cShape -> rectangle);
 
     }
     m_window.display();
