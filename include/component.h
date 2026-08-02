@@ -7,11 +7,14 @@ class CTransform
 {
 public:
     Vec2 position = { 0 , 0 };
+    // after collision, to know from which side collider has approached
+    // we use pvsPosition
+    Vec2 pvsPosition = { 0 , 0 };
 
     CTransform (const Vec2 &pos)
     :   position(pos)
+    ,   pvsPosition(pos)
     {
-    
     }
     
 };
@@ -39,6 +42,7 @@ public:
         circle.setRadius(r);
         circle.setOrigin( { r , r } );
         circle.setFillColor(fillColor);
+        // circle.setOutlineColor(sf::Color::Red);
         circle.setOutlineThickness(outline);
     }
     

@@ -11,6 +11,7 @@ add_executable(aabb
     src/entityManager.cpp
     src/game.cpp
     src/vec2.cpp
+    src/entity.cpp
 )
 
 target_include_directories(aabb PRIVATE include)

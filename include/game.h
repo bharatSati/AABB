@@ -33,6 +33,4 @@ public:
     void init (const std::string &config) ;
     void run () ;
 
-    
-
 };

@@ -74,19 +74,23 @@ void Game::run ()
         // std::cout << "hi " << std::endl;
         sRender();
         sInputHandler();
+        sMovement();
+        sCollison();
     }
 
 
 }
 
+
 void Game::sPlayerSpawner ()
 {
-    auto e = m_entities.add("player");
+    auto e = m_entities.add("circle");
     float x = m_window.getSize().x / 2;
     float y = m_window.getSize().y / 2;
     e -> cTransform = std::make_shared<CTransform> (Vec2(x , y));
-    e -> cShape = std::make_shared<CShape> (10,sf::Color(255,255,255),1);
+    e -> cShape = std::make_shared<CShape> (30,sf::Color(255,255,255),1);
     e -> cInput = std::make_shared<CInput> ();
+    m_player = e;
 }
 
 
@@ -119,6 +123,122 @@ void Game::sRectangleSpawner ()
 }
 
 
+
+void Game::sMovement ()
+{
+    float deltaX = 0,deltaY = 0;
+    if(m_player -> cInput -> left) deltaX -= 5;
+    if(m_player -> cInput -> right) deltaX += 5;
+    if(m_player -> cInput -> top) deltaY -= 5;
+    if(m_player -> cInput -> down) deltaY += 5;
+
+    // also mark the previous position of ball as current position
+    // and then add this distance
+    m_player -> cTransform -> pvsPosition = m_player -> cTransform -> position;
+
+    m_player -> cTransform -> position += Vec2{ deltaX , deltaY };
+   
+}
+
+
+
+
+
+// the crux of this project
+// axis alligned bounding boxed collision detection
+
+
+void Game::sCollison ()
+{
+    float rad = m_player -> cShape -> circle.getRadius();
+    rad += m_player -> cShape -> circle.getOutlineThickness();
+    for(auto &r : m_entities.getEntities())
+    {
+        if(r -> getTag() == "circle") continue;
+        float w = r -> cShape -> rectangle.getSize().x / 2;
+        float l = r -> cShape -> rectangle.getSize().y / 2;
+
+        // add thickness to it
+        float t = r -> cShape -> rectangle.getOutlineThickness();
+        w += t;
+        l += t;
+        Vec2 dist = m_player -> cTransform -> position - r -> cTransform -> position;
+
+        if( ( abs(dist.x) < w + rad ) && ( abs(dist.y) < l + rad) )
+        {
+            // collison detected
+            // thus make their position what it was before
+            // thus push them outside
+            Vec2 pdist = m_player -> cTransform -> pvsPosition - r -> cTransform -> position;
+
+            // detect the side of collision using pvs position
+            // if their horizontal axis are alligned, it means approached vertically
+            if(abs(pdist.x) < w + rad)
+            {
+                // find that intersecting part of both
+                // add that to ccurrent position of player
+                float error = l + rad - abs(dist.y);
+                // in pvs frame they have already pseudo collided horizontally
+                // means they have collided virtually horizontally
+                // thus in this frame player approached vertically, to collide in real
+
+                // if pdist.y is negative it means player was above the object
+                // thus player approached from top
+                if(pdist.y < 0)
+                {
+                    // approached from above
+                    m_player -> cTransform -> position.y -= error;
+                   
+                }
+
+                else
+                {
+                    // approached from down
+                    m_player -> cTransform -> position.y += error;
+                }
+            }
+
+
+
+
+            else
+            {
+                float error = w + rad - abs(dist.x);
+                // in pvs frame they have already pseudo collided vertically
+                // means they have collided virtually vertically
+                // thus in this frame player approached horizontally, to collide in real
+
+                // if pdist.x is negative it means player was behind the object
+                // thus player approached from left
+                if(pdist.x < 0)
+                {
+                    // approached from left
+                    m_player -> cTransform -> position.x -= error;
+                   
+                }
+
+                else
+                {
+                    // approached from right
+                    m_player -> cTransform -> position.x += error;
+                }
+            }
+
+            
+            // resetting the pvs position to current position
+            m_player -> cTransform -> pvsPosition = m_player -> cTransform -> position;
+        }
+
+        
+    }
+}
+
+
+
+
+
+
+
 void Game::sRender()
 {
     m_window.clear();
@@ -126,8 +246,9 @@ void Game::sRender()
     {
 
         Vec2 pos = e -> cTransform -> position;
-        e -> cShape -> circle.setPosition( { pos.x , pos.y });
-        e -> cShape -> rectangle.setPosition( { pos.x , pos.y });
+        std::string tag = e -> getTag();
+        if(tag == "circle") e -> cShape -> circle.setPosition( { pos.x , pos.y });
+        if(tag == "rectangle") e -> cShape -> rectangle.setPosition( { pos.x , pos.y });
         m_window.draw(e -> cShape -> circle);
         m_window.draw(e -> cShape -> rectangle);
 
@@ -150,6 +271,11 @@ void Game::sInputHandler()
         const auto* key = event -> getIf <sf::Event::KeyPressed>();
         if(key)
         {
+            if(key -> code == sf::Keyboard::Key::Escape)
+            {
+                m_running = 0;
+                m_window.close();
+            }
             if(key -> code == sf::Keyboard::Key::Up)
             {
                 m_player -> cInput -> top = 1;

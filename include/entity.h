@@ -25,4 +25,7 @@ public:
     std::shared_ptr<CShape> cShape; 
     std::shared_ptr<CInput> cInput; 
 
+
+    const std::string getTag () const;
+
 };
