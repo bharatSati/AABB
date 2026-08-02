@@ -64,7 +64,7 @@ void Game::init(const std::string &config)
             std::cout << "Music cant be accessed" << std::endl;
             std::exit(EXIT_FAILURE);
         }
-        m_music.fun.setVolume(20);
+        m_music.fun.setVolume(30);
     }
     
     // setting up the window
