@@ -73,7 +73,9 @@ void Game::init(const std::string &config)
         "aabb" ,
         sf::State::Fullscreen
     );
+    m_camera = m_window.getDefaultView();
     m_window.setFramerateLimit(60);
+
 
     
 }
@@ -88,6 +90,7 @@ void Game::run ()
     {
         m_entities.update();
         // std::cout << "hi " << std::endl;
+        m_window.setView(m_camera);
         sRender();
         sInputHandler();
         sMovement();
@@ -153,6 +156,7 @@ void Game::sMovement ()
     m_player -> cTransform -> pvsPosition = m_player -> cTransform -> position;
 
     m_player -> cTransform -> position += Vec2{ deltaX , deltaY };
+    m_camera.move({ deltaX , deltaY });
    
 }
 
@@ -206,6 +210,7 @@ void Game::sCollison ()
                     // std::cout << "hi" << std::endl;
                     // approached from above
                     m_player -> cTransform -> position.y -= error;
+                    m_camera.move({0 , -1*error});
                     m_music.top.play();
                    
                 }
@@ -214,6 +219,7 @@ void Game::sCollison ()
                 {
                     // approached from down
                     m_player -> cTransform -> position.y += error;
+                    m_camera.move({0 , 1*error});
                     m_music.bottom.play();
                 }
             }
@@ -234,6 +240,7 @@ void Game::sCollison ()
                 {
                     // approached from left
                     m_player -> cTransform -> position.x -= error;
+                    m_camera.move({ -1*error , 0 });
                     m_music.left.play();
                 }
 
@@ -241,6 +248,7 @@ void Game::sCollison ()
                 {
                     // approached from right
                     m_player -> cTransform -> position.x += error;
+                    m_camera.move({ error , 0 });
                     m_music.right.play();
                 }
             }

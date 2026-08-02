@@ -16,6 +16,7 @@ struct music
 class Game
 {
     sf::RenderWindow m_window;
+    sf::View m_camera;
     std::shared_ptr<Entity> m_player;
     EntityManager m_entities;
     music m_music;
