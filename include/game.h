@@ -10,6 +10,7 @@ struct music
     sf::Music right;
     sf::Music top;
     sf::Music bottom;
+    sf::Music fun;
 };
 
 class Game

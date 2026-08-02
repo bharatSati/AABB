@@ -5,7 +5,7 @@
 
 int main ()
 {
-    Game game("config.txt");
+    Game game("assets/config.txt");
     game.run();
     
 

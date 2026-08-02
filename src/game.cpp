@@ -4,6 +4,8 @@
 #include <SFML/Graphics.hpp>
 #include <random>
 
+#include <cmath>
+
 
 
 Game::Game(const std::string &config)
@@ -13,43 +15,57 @@ Game::Game(const std::string &config)
 
 void Game::init(const std::string &config)
 {
-    // std::ifstream file(config);
+    std::ifstream file(config);
 
-    // // reading music
-    // std::string type;
-    // std::string left,right,top,bottom;
-    // file >> type;
-    // if(type == "Music")
-    // {
-    //     file >> left >> right >> top >> bottom;
-    //     // load the left music
-    //     if(!(m_music.left.openFromFile(left)))
-    //     {
-    //         std::cout << "Music cant be accessed" << std::endl;
-    //         std::exit(EXIT_FAILURE);
-    //     }
+    // reading music
+    std::string type;
+    std::string left,right,top,bottom,fun;
+    file >> type;
+    if(type == "Direction")
+    {
+        file >> left >> right >> top >> bottom;
+        // load the left music
+        if(!(m_music.left.openFromFile(left)))
+        {
+            std::cout << "Music cant be accessed" << std::endl;
+            std::exit(EXIT_FAILURE);
+        }
+      
 
-    //     // load the right music
-    //     if(!(m_music.right.openFromFile(right)))
-    //     {
-    //         std::cout << "Music cant be accessed" << std::endl;
-    //         std::exit(EXIT_FAILURE);
-    //     }
+        // load the right music
+        if(!(m_music.right.openFromFile(right)))
+        {
+            std::cout << "Music cant be accessed" << std::endl;
+            std::exit(EXIT_FAILURE);
+        }
 
-    //     // load top music
-    //     if(!(m_music.top.openFromFile(top)))
-    //     {
-    //         std::cout << "Music cant be accessed" << std::endl;
-    //         std::exit(EXIT_FAILURE);
-    //     }
+        // load top music
+        if(!(m_music.top.openFromFile(top)))
+        {
+            std::cout << "Music cant be accessed" << std::endl;
+            std::exit(EXIT_FAILURE);
+        }
+      
 
-    //     // load bottom music
-    //     if(!(m_music.bottom.openFromFile(bottom)))
-    //     {
-    //         std::cout << "Music cant be accessed" << std::endl;
-    //         std::exit(EXIT_FAILURE);
-    //     }
-    // }
+        // load bottom music
+        if(!(m_music.bottom.openFromFile(bottom)))
+        {
+            std::cout << "Music cant be accessed" << std::endl;
+            std::exit(EXIT_FAILURE);
+        }
+    }
+
+    file >> type;
+    if(type == "Fun")
+    {
+        file >> fun;
+        if(!m_music.fun.openFromFile(fun))
+        {
+            std::cout << "Music cant be accessed" << std::endl;
+            std::exit(EXIT_FAILURE);
+        }
+        m_music.fun.setVolume(20);
+    }
     
     // setting up the window
     m_window.create(
@@ -164,20 +180,21 @@ void Game::sCollison ()
         l += t;
         Vec2 dist = m_player -> cTransform -> position - r -> cTransform -> position;
 
-        if( ( abs(dist.x) < w + rad ) && ( abs(dist.y) < l + rad) )
+        if( ( std::abs(dist.x) < w + rad ) && ( std::abs(dist.y) < l + rad) )
         {
             // collison detected
+            m_music.fun.play();
             // thus make their position what it was before
             // thus push them outside
             Vec2 pdist = m_player -> cTransform -> pvsPosition - r -> cTransform -> position;
 
             // detect the side of collision using pvs position
             // if their horizontal axis are alligned, it means approached vertically
-            if(abs(pdist.x) < w + rad)
+            if(std::abs(pdist.x) < w + rad)
             {
                 // find that intersecting part of both
                 // add that to ccurrent position of player
-                float error = l + rad - abs(dist.y);
+                float error = l + rad - std::abs(dist.y);
                 // in pvs frame they have already pseudo collided horizontally
                 // means they have collided virtually horizontally
                 // thus in this frame player approached vertically, to collide in real
@@ -186,8 +203,10 @@ void Game::sCollison ()
                 // thus player approached from top
                 if(pdist.y < 0)
                 {
+                    // std::cout << "hi" << std::endl;
                     // approached from above
                     m_player -> cTransform -> position.y -= error;
+                    m_music.top.play();
                    
                 }
 
@@ -195,6 +214,7 @@ void Game::sCollison ()
                 {
                     // approached from down
                     m_player -> cTransform -> position.y += error;
+                    m_music.bottom.play();
                 }
             }
 
@@ -203,7 +223,7 @@ void Game::sCollison ()
 
             else
             {
-                float error = w + rad - abs(dist.x);
+                float error = w + rad - std::abs(dist.x);
                 // in pvs frame they have already pseudo collided vertically
                 // means they have collided virtually vertically
                 // thus in this frame player approached horizontally, to collide in real
@@ -214,19 +234,16 @@ void Game::sCollison ()
                 {
                     // approached from left
                     m_player -> cTransform -> position.x -= error;
-                   
+                    m_music.left.play();
                 }
 
                 else
                 {
                     // approached from right
                     m_player -> cTransform -> position.x += error;
+                    m_music.right.play();
                 }
             }
-
-            
-            // resetting the pvs position to current position
-            m_player -> cTransform -> pvsPosition = m_player -> cTransform -> position;
         }
 
         
